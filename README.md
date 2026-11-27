@@ -4,6 +4,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.143-009688?logo=fastapi&logoColor=white)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.1-D71F00)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Pydantic](https://img.shields.io/badge/Pydantic-2.14-E92063)
 ![Alembic](https://img.shields.io/badge/Alembic-1.20-6BA81E)
 ![JWT](https://img.shields.io/badge/JWT-HS256-000000?logo=jsonwebtokens&logoColor=white)
@@ -56,6 +57,7 @@ flowchart LR
 | Linguagem | Python 3.11+ (CI em 3.14) |
 | Framework | FastAPI 0.143 + Uvicorn |
 | ORM / banco | SQLAlchemy 2.1 + PostgreSQL (psycopg 3) |
+| Ambiente local | Docker Compose + PostgreSQL 17 |
 | Validação | Pydantic 2.14 + pydantic-settings |
 | Migrações | Alembic 1.20 |
 | Autenticação | PyJWT (HS256), pwdlib (Argon2), slowapi |
@@ -63,36 +65,23 @@ flowchart LR
 | Testes | pytest + TestClient sobre PostgreSQL real |
 | Deploy | Render (API) + GitHub Pages (frontend) |
 
-## Como rodar
+## Como rodar localmente
 
-Antes de começar, você precisa de Python 3.11+, PostgreSQL e Git.
+Para executar a API e o PostgreSQL localmente, você precisa de **Docker** com **Docker Compose** e Git. O Compose inicia o banco e a API; as migrações são aplicadas automaticamente na inicialização do container da API.
 
 ```bash
 git clone https://github.com/MoisesMayyer/GerenciadorDeTarefas.git
 cd GerenciadorDeTarefas
-
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-cp backend/.env.example backend/.env
-python -c "import secrets; print(secrets.token_hex(32))"
+docker compose up --build
 ```
 
-Preencha `SECRET_KEY` com a chave gerada e ajuste `DATABASE_URL` para o seu PostgreSQL local (driver `psycopg` 3). Depois:
+Após a inicialização, a API fica disponível em **http://localhost:8000** e a documentação em **http://localhost:8000/docs**. Para encerrar os containers:
 
 ```bash
-PYTHONPATH=backend alembic upgrade head    # da raiz do projeto
-cd backend
-uvicorn app.main:app --reload --port 8000
+docker compose down
 ```
 
-> [!TIP]
-> Rode o **Alembic na raiz** com `PYTHONPATH=backend`, porque o `env.py` importa `app.config`. O **Uvicorn** roda de dentro de `backend/`. O schema vem das migrações, não de `create_all`.
->
-> No Windows: `set PYTHONPATH=backend` (cmd) ou `$env:PYTHONPATH="backend"` (PowerShell).
-
-Documentação local: **http://localhost:8000/docs**.
+Os dados do PostgreSQL ficam no volume `dados_postgres` e são preservados ao executar `docker compose down`. Para apagar também o banco local e seus dados, use `docker compose down -v`.
 
 <details>
 <summary>Variáveis de ambiente e comandos do Alembic</summary>
@@ -160,7 +149,7 @@ Ao iniciar, o comando aplica as migrações antes de subir a API. O `PYTHONPATH=
 CORS_ORIGINS=https://moisesmayyer.github.io
 ```
 
-Para desenvolver localmente, adicione `http://localhost:5500` e `http://127.0.0.1:5500`.
+O `docker-compose.yml` configura CORS para `http://localhost:5500`, endereço usado pelo frontend local.
 
 > [!IMPORTANT]
 > O plano gratuito do Render coloca a API para dormir. A primeira requisição depois de um tempo parada pode levar alguns segundos (**cold start**).
@@ -217,13 +206,13 @@ curl -i -X DELETE http://localhost:8000/tarefas/deletar_tarefa/1 \
 
 </details>
 
-Frontend local:
+Para usar o frontend localmente, mantenha os containers em execução e, em outro terminal, abra os arquivos:
 
 ```bash
 python -m http.server 5500 --directory docs
 ```
 
-Abra **http://localhost:5500**. Módulos ES precisam de HTTP; abrir com `file://` não funciona.
+Abra **http://localhost:5500**. Módulos ES precisam de HTTP; abrir com `file://` não funciona. A API local fica em `http://localhost:8000`.
 
 ## Endpoints
 

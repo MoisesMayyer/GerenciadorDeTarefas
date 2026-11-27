@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.idea/
+/task.json
+*.db
+/docs/README.md
+.pytest_cache/
+.coverage
+htmlcov/
+.git/
+.github/

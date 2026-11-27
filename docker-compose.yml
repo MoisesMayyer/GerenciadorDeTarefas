@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gerenciadortarefas
+      POSTGRES_USER: gerenciador
+      POSTGRES_PASSWORD: local-docker
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gerenciador -d gerenciadortarefas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SECRET_KEY: chave-local-apenas-para-desenvolvimento
+      DATABASE_URL: postgresql+psycopg://gerenciador:local-docker@db:5432/gerenciadortarefas
+      CORS_ORIGINS: http://localhost:5500
+    ports:
+      - "8000:8000"
+
+volumes:
+  dados_postgres:
