@@ -214,32 +214,6 @@ python -m http.server 5500 --directory docs
 
 Abra **http://localhost:5500**. Módulos ES precisam de HTTP; abrir com `file://` não funciona. A API local fica em `http://localhost:8000`.
 
-## Endpoints
-
-As rotas protegidas pedem `Authorization: Bearer <token>`. "Dono" quer dizer que o registro pertence ao usuário logado; se não pertencer, a resposta é **404**.
-
-| Grupo | Método | Rota | Acesso | Descrição |
-|---|---|---|---|---|
-| Auth | POST | `/auth/login` | público | Autentica e devolve access + refresh |
-| Auth | POST | `/auth/refresh` | público | Renova o par, rotacionando o refresh |
-| Auth | POST | `/auth/logout` | público | Revoga o refresh (`204`) |
-| Auth | GET | `/auth/me` | autenticado | Usuário do token |
-| Usuários | GET | `/usuarios/` | autenticado | Lista apenas a própria conta |
-| Usuários | GET | `/usuarios/{id}` | dono | Busca o próprio usuário |
-| Usuários | POST | `/usuarios/` | público | Cria conta (`201`) |
-| Usuários | PUT | `/usuarios/{id}` | dono | Edita nome, e-mail e/ou senha |
-| Usuários | PATCH | `/usuarios/{id}/cancelar` | dono | Desativa a conta |
-| Usuários | DELETE | `/usuarios/{id}` | dono | Exclui conta e tarefas (`204`) |
-| Tarefas | GET | `/tarefas/` | autenticado | Lista com paginação e busca |
-| Tarefas | GET | `/tarefas/tarefa/{id}` | dono | Busca uma tarefa |
-| Tarefas | POST | `/tarefas/nova_tarefa` | autenticado | Cria tarefa (`201`) |
-| Tarefas | PUT | `/tarefas/atualizar_tarefa/{id}` | dono | Atualização parcial |
-| Tarefas | PATCH | `/tarefas/cancelar_tarefa/{id}` | dono | Define status `cancelado` |
-| Tarefas | DELETE | `/tarefas/deletar_tarefa/{id}` | dono | Exclusão lógica (`204`) |
-| Sistema | GET | `/` | público | Verificação simples da API |
-
-`GET /tarefas/` aceita `skip` (padrão `0`), `limit` (padrão `10`, máximo `100`) e `busca` (trecho da descrição, sem diferenciar maiúsculas). A resposta é `{ "items": [...], "skip": 0, "limit": 10, "total": 1 }`.
-
 ## Regras de negócio
 
 | Recurso | Regra |
@@ -354,35 +328,6 @@ GerenciadorDeTarefas/
 ```bash
 node --experimental-default-type=module --check docs/js/*.js
 ```
-
-## O que falta
-
-Em ordem de prioridade:
-
-**Essencial**
-
-- [x] **Migrar de SQLite para PostgreSQL** (persistência entre deploys)
-- [x] Suíte de testes de auth e usuários com `pytest` + `TestClient`
-- [x] Testes da rota de tarefas (criação, listagem, atualização, cancelamento e soft delete)
-- [x] Deploy da API
-- [x] `usuario_id` `NOT NULL`
-- [x] Índice em `usuario_id` e `ON DELETE CASCADE` no banco
-
-**Qualidade**
-
-- [x] Tela de perfil (editar, desativar e excluir a conta)
-- [x] `backend/.env.example` documentado
-- [x] Migrations com Alembic
-- [X] Paginação na rota GET /TAREFAS/
-- [X] `criado_em` / `atualizado_em` nas tabelas (auditoria)
-
-**Produção**
-
-- [x] CORS restrito ao domínio do frontend
-- [X] Rate limiting no login
-- [X] Refresh token
-- [X] CI no GitHub Actions com testes e checagem de sintaxe
-- [x] Deploy com link público
 
 ## Status do projeto
 
